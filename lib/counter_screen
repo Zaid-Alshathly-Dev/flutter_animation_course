@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+
+class CounterScreen extends StatelessWidget {
+  const CounterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Counter Screen")),
+      body: Center(
+        child: TweenAnimationBuilder<int>(
+          duration: const Duration(seconds: 2),
+          tween: IntTween(begin: 0, end: 100),
+          builder: (context, value, child) {
+            return Text(
+              value.toString(),
+              style: _getTextStyle(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+TextStyle _getTextStyle() {
+  return const TextStyle(
+    fontSize: 120,
+    fontWeight: FontWeight.bold,
+    color: Colors.blueAccent,
+  );
+}
