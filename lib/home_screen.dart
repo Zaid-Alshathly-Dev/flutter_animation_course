@@ -7,85 +7,102 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  double _begin = 100;
-  double _end = 100;
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<AlignmentGeometry> _greenAnimation;
+  late Animation<AlignmentGeometry> _yellowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+      reverseDuration: const Duration(seconds: 4),
+    );
+
+    _greenAnimation = Tween<AlignmentGeometry>(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    ).animate(_animationController);
+
+    _yellowAnimation = Tween<AlignmentGeometry>(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    ).animate(_animationController);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tween Animation Builder')),
+      appBar: AppBar(title: const Text("Foo Transition Basics")),
       body: Center(
-        child: Column(
-          children: [
-            const SizedBox(height: 30),
-            _containerWidget(),
-            const Spacer(),
-            _buttonWidget(),
-            const SizedBox(height: 30),
-          ],
-        ),
+        child: Column(children: [_stackWidget(), _controlButtons()]),
       ),
     );
   }
 
-  Widget _containerWidget() {
-    return TweenAnimationBuilder(
-      duration: const Duration(seconds: 2),
-      tween: Tween<double>(begin: _begin, end: _end),
-      child: _getColumnWidget(),
-      builder: (BuildContext context, double value, Widget? child) {
-        print("New Value===============>> ($value)");
-        print(">>Build Container");
-        return Container(
-          decoration: _getBoxDecoration(),
-          height: value,
-          width: value,
-          child: child,
-        );
-      },
-    );
-  }
-
-  Widget _getColumnWidget() {
-    print(">>>>Build Column");
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        _getTextWidget("Builder"),
-        _getTextWidget("Vs"),
-        _getTextWidget("Child"),
-      ],
-    );
-  }
-
-  Widget _getTextWidget(String text) {
-    print('>>>>>>Build "$text" Text');
-    return Text(
-      text,
-      style: const TextStyle(
-        color: Colors.white,
-        fontSize: 22,
-        fontWeight: FontWeight.bold,
+  Widget _stackWidget() {
+    return Expanded(
+      child: Stack(
+        children: [
+          AlignTransition(
+            alignment: _greenAnimation,
+            child: const CircleAvatar(backgroundColor: Colors.green),
+          ),
+          AlignTransition(
+            alignment: _yellowAnimation,
+            child: const CircleAvatar(backgroundColor: Colors.yellow),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buttonWidget() {
-    return ElevatedButton(
-      onPressed: () {
-        _begin = (_begin == 100) ? 200 : 100;
-        _end = (_end == 200) ? 100 : 200;
-        setState(() {});
-      },
-      child: const Text('Start Animation'),
-    );
-  }
+  Widget _controlButtons() {
+    return Expanded(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          ElevatedButton(
+            onPressed: () => _animationController.forward(),
+            child: const Text("Forward"),
+          ),
 
-  BoxDecoration _getBoxDecoration() {
-    return BoxDecoration(
-      color: Colors.blueAccent,
-      borderRadius: BorderRadius.circular(20),
+          ElevatedButton(
+            onPressed: () => _animationController.reverse(),
+            child: const Text("Reverse"),
+          ),
+
+          ElevatedButton(
+            onPressed: () => _animationController.stop(),
+            child: const Text("Stop"),
+          ),
+
+          ElevatedButton(
+            onPressed: () => _animationController.reset(),
+            child: const Text("Reset"),
+          ),
+
+          ElevatedButton(
+            onPressed: () => _animationController.repeat(reverse: false),
+            child: const Text("Repeat (reverse =false)"),
+          ),
+
+          ElevatedButton(
+            onPressed: () => _animationController.repeat(reverse: true),
+            child: const Text("Repeat (reverse = true)"),
+          ),
+        ],
+      ),
     );
   }
 }
