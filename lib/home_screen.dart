@@ -7,112 +7,53 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
-  late Animation<Color?> _animation;
-  late AnimationController _animationcontroller;
-
-  @override
-  void dispose() {
-    _animationcontroller.dispose();
-    super.dispose();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-
-    _animationcontroller = AnimationController(
-      vsync: this,
-      duration: Duration(seconds: 5),
-    );
-
-    _animation = ColorTween(
-      begin: Colors.blueAccent,
-      end: Colors.deepPurple,
-    ).animate(_animationcontroller);
-  }
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  double _turns = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Animated Builder Widget")),
+      appBar: AppBar(title: const Text("Animated Rotation")),
       body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 20),
-            _containerWidget(),
             const Spacer(),
-            _controlButtons(),
+            AnimatedRotation(
+              curve: Curves.bounceIn,
+              // alignment: Alignment.bottomCenter,
+              duration: Duration(seconds: 3),
+              turns: _turns,
+              child: const FlutterLogo(size: 150),
+            ),
+            const Spacer(),
+            _buttons(),
+            const SizedBox(height: 50),
           ],
         ),
       ),
     );
   }
 
-  Widget _containerWidget() {
-    return AnimatedBuilder(
-      animation: _animationcontroller,
-      child: _getChildWidget(),
-      builder: (context, child) {
-        // print("#####################################################");
-        // print("##########${_animation.value}");
-        // print("##########${_animationcontroller.value}");
-        return Container(
-          height: 250,
-          width: 250,
-          color: _animation.value,
-          child: child,
-        );
-      },
-    );
-  }
-
-  Widget _getChildWidget() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        _getTextWidget("Animated"),
-        _getTextWidget("Builder"),
-        _getTextWidget("Widget"),
-      ],
-    );
-  }
-
-  Widget _getTextWidget(String string) {
-    return Text(
-      string,
-      style: const TextStyle(
-        color: Colors.white,
-        fontSize: 26,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  Widget _controlButtons() {
+  Row _buttons() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ElevatedButton(
+        IconButton(
           onPressed: () {
-            _animationcontroller.forward();
+            _turns--;
+            setState(() {});
           },
-          child: const Text("Forward"),
+          iconSize: 60,
+          icon: const Icon(Icons.rotate_left),
         ),
-
-        ElevatedButton(
+        IconButton(
           onPressed: () {
-            _animationcontroller.reverse();
+            _turns++;
+            setState(() {});
           },
-          child: const Text("Reverse"),
-        ),
-
-        ElevatedButton(
-          onPressed: () {
-            _animationcontroller.stop();
-          },
-          child: const Text("Stop"),
+          iconSize: 60,
+          icon: const Icon(Icons.rotate_right),
         ),
       ],
     );
