@@ -7,8 +7,21 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  double _turns = 0;
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late Animation<double> _animation;
+  late AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    Curve : 
+    _animationController = AnimationController(
+      duration: Duration(seconds: 2),
+      vsync: this,
+    );
+    _animation = Tween<double>(begin: 0, end: 1).animate(_animationController);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,11 +32,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Spacer(),
-            AnimatedRotation(
-              curve: Curves.bounceIn,
-              // alignment: Alignment.bottomCenter,
-              duration: Duration(seconds: 3),
-              turns: _turns,
+            RotationTransition(
+              turns: _animation,
               child: const FlutterLogo(size: 150),
             ),
             const Spacer(),
@@ -35,27 +45,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Row _buttons() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          onPressed: () {
-            _turns--;
-            setState(() {});
-          },
-          iconSize: 60,
-          icon: const Icon(Icons.rotate_left),
-        ),
-        IconButton(
-          onPressed: () {
-            _turns++;
-            setState(() {});
-          },
-          iconSize: 60,
-          icon: const Icon(Icons.rotate_right),
-        ),
-      ],
+  Widget _buttons() {
+    return ElevatedButton(
+      onPressed: () {
+        _animationController.value == 0
+            ? _animationController.forward()
+            : _animationController.reverse();
+      },
+      child: Text("Animate"),
     );
   }
 }
