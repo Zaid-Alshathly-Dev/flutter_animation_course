@@ -15,29 +15,28 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    Curve : 
     _animationController = AnimationController(
-      duration: Duration(seconds: 2),
       vsync: this,
+      duration: const Duration(seconds: 3),
     );
-    _animation = Tween<double>(begin: 0, end: 1).animate(_animationController);
+    _animation = Tween<double>(begin: 1, end: 0).animate(_animationController);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Animated Rotation")),
+      appBar: AppBar(title: const Text("Animated Opacity")),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Spacer(),
-            RotationTransition(
-              turns: _animation,
+            FadeTransition(
+              opacity: _animation,
               child: const FlutterLogo(size: 150),
             ),
             const Spacer(),
-            _buttons(),
+            _button(),
             const SizedBox(height: 50),
           ],
         ),
@@ -45,14 +44,15 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buttons() {
+  Widget _button() {
     return ElevatedButton(
       onPressed: () {
         _animationController.value == 0
             ? _animationController.forward()
             : _animationController.reverse();
+        setState(() {});
       },
-      child: Text("Animate"),
+      child: const Text("Animate"),
     );
   }
 }
