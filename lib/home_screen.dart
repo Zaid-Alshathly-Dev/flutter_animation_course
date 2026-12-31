@@ -7,63 +7,50 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
-  late Animation<TextStyle> _animation;
-  late AnimationController _animationController;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Duration(seconds: 2),
-    );
-    _animation = TextStyleTween(
-      begin: const TextStyle(
-        color: Colors.blue,
-        fontSize: 30,
-        fontWeight: FontWeight.w300,
-      ),
-      end: const TextStyle(
-        color: Colors.deepPurpleAccent,
-        fontSize: 40,
-        fontWeight: FontWeight.w600,
-      ),
-    ).animate(_animationController);
-  }
+class _HomeScreenState extends State<HomeScreen> {
+  bool _inOriginalPosition = true;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Default Text Style Transition")),
+      appBar: AppBar(title: const Text("Animated Slide")),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Spacer(),
-            DefaultTextStyleTransition(
-              // duration: Duration(seconds:3),
-              style: _animation,
-              child: Text("Flutter Animation"),
-            ),
-            const Spacer(),
+            Expanded(child: _buildStackWidget()), // Expanded
             _button(),
-            const SizedBox(height: 50),
-          ], // Column
-        ), // Center
-      ), // Scaffold
+          ],
+        ), // Column
+      ), // Center
+    ); // Scaffold
+  }
+
+  Stack _buildStackWidget() {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _buildContainer(Colors.red),
+        AnimatedSlide(
+          offset: _inOriginalPosition ? Offset(0, 0) : Offset(.50, -.50),
+
+          duration: Duration(seconds: 2),
+          child: _buildContainer(Colors.blue),
+        ),
+      ],
     );
   }
 
   Widget _button() {
     return ElevatedButton(
       onPressed: () {
-        _animationController.value == 0
-            ? _animationController.forward()
-            : _animationController.reverse();
+        _inOriginalPosition = !_inOriginalPosition;
+        setState(() {});
       },
       child: const Text("Animate"),
     ); // ElevatedButton
+  }
+
+  Widget _buildContainer(Color color) {
+    return Container(height: 50, width: 100, color: color);
   }
 }
