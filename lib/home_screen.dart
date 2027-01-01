@@ -7,8 +7,29 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  bool _inOriginalPosition = true;
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late Animation<Offset> _animation;
+  late AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 2),
+    );
+    _animation = Tween<Offset>(
+      begin: Offset(0, 0),
+      end: Offset(0.5, -1),
+    ).animate(_animationController);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
       alignment: Alignment.center,
       children: [
         _buildContainer(Colors.red),
-        AnimatedSlide(
-          offset: _inOriginalPosition ? Offset(0, 0) : Offset(.50, -.50),
-
-          duration: Duration(seconds: 2),
+        SlideTransition(
+          position: _animation,
           child: _buildContainer(Colors.blue),
         ),
       ],
@@ -43,7 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _button() {
     return ElevatedButton(
       onPressed: () {
-        _inOriginalPosition = !_inOriginalPosition;
+        _animationController.value == 0
+            ? _animationController.forward()
+            : _animationController.reverse();
         setState(() {});
       },
       child: const Text("Animate"),
